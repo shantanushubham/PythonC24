@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:latest
+    container_name: c24_task_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: c24_task
+      POSTGRES_USER: c24_task_user
+      POSTGRES_PASSWORD: c24_task_password
+    ports:
+      - "5433:5432"
+    volumes:
+      # Postgres 18+ images expect the volume at /var/lib/postgresql
+      - c24_task_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U c24_task_user -d c24_task"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  c24_task_pgdata:

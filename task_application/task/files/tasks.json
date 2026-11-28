@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "Task 1",
+    "description": "Description 1",
+    "completed": false
+  },
+  {
+    "id": 2,
+    "title": "Buy Mangoes",
+    "description": "Because its Summer",
+    "completed": false
+  },
+  {
+    "id": 3,
+    "title": "Buy Apples",
+    "description": "Apples are good",
+    "completed": false
+  }
+]
