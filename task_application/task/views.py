@@ -1,8 +1,11 @@
 import json
+from typing import override
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 import json
+
+from rest_framework.views import APIView
 
 from task.models import Task
 from task.serializers import TaskSerializer
@@ -20,64 +23,70 @@ def my_api(request):
 
 
 # TASKS APPLICATION
+# Method 2: Class
+class TaskDetailView(APIView):
 
-TASKS_FILE = "task/files/tasks.json"
+    # GET Method for getting by ID.
+    # "get" is hard-coded because it is coming from the APIView class.
+    @override
+    def get(self, request, id):
+        try:
+            task = Task.objects.get(id=id)
+        except Task.DoesNotExist:
+            return Response({"error": "Task not found"})
+        serializer = TaskSerializer(task)
+        return Response(serializer.data)
+
+    @override
+    def put(self, request, id):
+        try:
+            task = Task.objects.get(id=id)
+        except Task.DoesNotExist:
+            return Response({"error": "Task not found"})
+        serializer = TaskSerializer(task, data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors)
+        serializer.save()
+        serializer = TaskSerializer(task)
+        return Response(serializer.data)
+
+    @override
+    def delete(self, request, id):
+        try:
+            task = Task.objects.get(id=id)
+        except Task.DoesNotExist:
+            return Response({"error": "Task not found"})
+        task.delete()
+        return Response("Deleted successfully")
 
 
-def get_tasks():
-    with open(TASKS_FILE, "r") as file:
-        content = file.read()
-        return json.loads(content)
+class TaskListCreateView(APIView):
 
+    def get(self, request):
+        tasks = Task.objects.all()
+        serializer = TaskSerializer(
+            tasks, many=True
+        )  # many=True means that the serializer should return a list of objects
+        return Response(serializer.data)
 
-def add_task(task):
-    tasks = get_tasks()
-    tasks.append(task)
-    with open(TASKS_FILE, "w") as file:
-        json.dump(tasks, file, indent=2)
-    return task
+    def post(self, request):
+        # task = request.data # request.data is is the data sent in the request body which is a dictionary
+        # add_task(task)
+        # return Response(task)
 
+        # Deserialization: Convert the request data to a Python object
+        data = request.data
+        serializer = TaskSerializer(
+            data=data
+        )  # this will validate the data and return a serializer object
 
-@api_view(["GET"])
-def get_tasks_api(request):
-    tasks = Task.objects.all()
-    tasks_data = []
-    for task in tasks:
-        tasks_data.append(
-            {
-                "id": task.id,
-                "title": task.title,
-                "description": task.description,
-                "completed": task.completed,
-            }
-        )
-    return Response(tasks_data)
+        # Validation: Check if the data is valid
+        if not serializer.is_valid():
+            return Response(serializer.errors)
+        
+        serializer.save()  # or Task.objects.create(task)
 
-
-@api_view(["POST"])
-def add_task_api(request):
-    # task = request.data # request.data is is the data sent in the request body which is a dictionary
-    # add_task(task)
-    # return Response(task)
-
-    # Deserialization: Convert the request data to a Python object
-    data = request.data
-    serializer = TaskSerializer(
-        data=data
-    )  # this will validate the data and return a serializer object
-
-    # Validation: Check if the data is valid
-    if not serializer.is_valid():
-        return Response(serializer.errors)
-    data = serializer.validated_data
-    task = Task(
-        title=data["title"],
-        description=data["description"],
-        completed=data["completed"],
-    )
-    task.save()  # or Task.objects.create(task)
-
-    # Serialization: Convert the Python object to a type
-    # that can be sent in the response (list or a dict or str or int or bool or None)
-    serializer = TaskSerializer(task)
-    return Response(serializer.data)
+        # Serialization: Convert the Python object to a type
+        # that can be sent in the response (list or a dict or str or int or bool or None)
+        serializer = TaskSerializer(task)
+        return Response(serializer.data)

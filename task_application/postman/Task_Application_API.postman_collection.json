@@ -1,0 +1,185 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Task Application API",
+    "description": "Django REST Framework task APIs.\n\nBase path is mounted at `/task/` (see `config/urls.py`).\n\nRun the server: `python manage.py runserver`\n\nDefault `baseUrl`: `http://127.0.0.1:8000`",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "taskId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Test",
+      "item": [
+        {
+          "name": "My API (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/task/api/my-api/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "my-api", ""]
+            },
+            "description": "Test endpoint. Returns plain text: `Hello, from Django`."
+          },
+          "response": []
+        },
+        {
+          "name": "My API (POST)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/task/api/my-api/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "my-api", ""]
+            },
+            "description": "Same test endpoint; accepts POST and returns `Hello, from Django`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List tasks",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/task/api/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "tasks", ""]
+            },
+            "description": "Returns all tasks from the database.\n\nResponse shape (array of objects):\n- `id` (integer)\n- `title` (string, max 200)\n- `description` (string, max 200)\n- `completed` (boolean)\n- `created_at` (ISO datetime)\n- `updated_at` (ISO datetime)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    if (body && body.id) {",
+                  "        pm.collectionVariables.set('taskId', String(body.id));",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buy groceries\",\n  \"description\": \"Milk, eggs, bread\",\n  \"completed\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/task/api/tasks/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "tasks", ""]
+            },
+            "description": "Creates a new task. Required body fields: `title`, `description`, `completed` (optional, default false).\n\nOn validation failure returns field errors (400)."
+          },
+          "response": []
+        },
+        {
+          "name": "Get task by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/task/api/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "tasks", "{{taskId}}", ""]
+            },
+            "description": "Returns a single task. If not found: `{\"error\": \"Task not found\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Update task",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Buy groceries\",\n  \"description\": \"Milk, eggs, bread, fruit\",\n  \"completed\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/task/api/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "tasks", "{{taskId}}", ""]
+            },
+            "description": "Full update via PUT. Sends all writable fields: `title`, `description`, `completed`."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete task",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/task/api/tasks/{{taskId}}/",
+              "host": ["{{baseUrl}}"],
+              "path": ["task", "api", "tasks", "{{taskId}}", ""]
+            },
+            "description": "Deletes the task. Success body: `\"Deleted successfully\"`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

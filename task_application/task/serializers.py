@@ -1,3 +1,4 @@
+from asyncio import Task
 from rest_framework import serializers
 
 
@@ -11,3 +12,10 @@ class TaskSerializer(serializers.Serializer):
     updated_at = serializers.DateTimeField(read_only=True)
 
     # read_only=True means that the field is read only and cannot be written to
+
+    def create(self, validated_data):
+        return Task.objects.create(**validated_data)
+
+    def validate(self, attrs):
+        # Validation logic
+        return attrs

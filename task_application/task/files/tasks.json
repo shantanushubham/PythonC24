@@ -13,8 +13,19 @@
   },
   {
     "id": 3,
-    "title": "Buy Apples",
+    "title": "Buy Apples", // Buy Bananas
     "description": "Apples are good",
     "completed": false
   }
+  
+  /*
+  {
+    "title": "Buy Bananas",
+    "description": "Banans and Apples are good",
+    "completed": false
+  },
+  */
 ]
+// 1. READ from DB 
+// 2. Update in Memory
+// 3. Save in DB
